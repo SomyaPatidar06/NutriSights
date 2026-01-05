@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriSights | AI-Native Ingredient Decoder</title>
+    <!-- Tailwind CSS (No Install) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Vue 3 (No Install) -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        glass: "rgba(255, 255, 255, 0.05)",
+                        glassBorder: "rgba(255, 255, 255, 0.1)",
+                        accent: "#A855F7" // Purple-500
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-black text-white antialiased overflow-x-hidden">
+    <div id="app" class="min-h-screen relative">
+        
+        <!-- Background Splashes -->
+        <div class="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-900 rounded-full blur-[128px] opacity-30 pointer-events-none"></div>
+        <div class="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-900 rounded-full blur-[128px] opacity-30 pointer-events-none"></div>
+
+        <!-- Header -->
+        <nav class="p-6 flex justify-between items-center z-10 relative">
+            <h1 class="text-2xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">NutriSights.</h1>
+            
+            <!-- Gut Twin (Profile Indicator) -->
+            <div class="flex items-center gap-3 bg-glass border border-glassBorder px-4 py-2 rounded-full backdrop-blur-md cursor-pointer hover:bg-white/10 transition" @click="toggleProfileModal">
+                <div class="w-2 h-2 rounded-full" :class="twinColor"></div>
+                <span class="text-sm font-medium">{{ profile.name }}'s Twin</span>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-xl mx-auto px-6 pt-10 pb-20 z-10 relative">
+            
+            <!-- Hero Text -->
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-3 leading-tight">Decide with <span class="text-accent">Confidence.</span></h2>
+                <p class="text-gray-400">Scan ingredients. See the impact on <span class="text-white italic">{{ profile.name }}</span>.</p>
+            </div>
+
+            <!-- Input Section (Flip between Text/Scan) -->
+            <div class="bg-glass border border-glassBorder rounded-2xl p-6 backdrop-blur-xl shadow-2xl relative overflow-hidden group">
+                <!-- Glowing Border Effect -->
+                <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition duration-1000 pointer-events-none"></div>
+
+                <textarea 
+                    v-model="inputIngredients" 
+                    placeholder="Paste ingredients here (e.g., Sugar, Palm Oil...)" 
+                    class="w-full bg-transparent text-lg text-white placeholder-gray-600 focus:outline-none resize-none h-32"
+                ></textarea>
+
+                <div class="flex justify-between items-center mt-4 border-t border-glassBorder pt-4">
+                    <div class="flex gap-2">
+                        <button class="text-xs bg-white/5 hover:bg-white/10 px-3 py-1 rounded-full text-gray-400 transition" @click="fillPreset('soda')">🥤 Soda</button>
+                        <button class="text-xs bg-white/5 hover:bg-white/10 px-3 py-1 rounded-full text-gray-400 transition" @click="fillPreset('snack')">🍪 Snack</button>
+                    </div>
+                    <button 
+                        @click="analyze" 
+                        :disabled="loading || !inputIngredients"
+                        class="bg-white text-black font-semibold px-6 py-2 rounded-full hover:scale-105 active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    >
+                        <i class="ph ph-sparkle" v-if="!loading"></i>
+                        <i class="ph ph-spinner animate-spin" v-else></i>
+                        {{ loading ? 'Analyzing...' : 'Analyze' }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section (Animate In) -->
+            <transition name="fade-slide">
+                <div v-if="result" class="mt-8">
+                    
+                    <!-- Verdict Card -->
+                    <div class="p-6 rounded-2xl border mb-6 flex items-start gap-4" :class="verdictClasses">
+                        <div class="text-3xl">{{ result.twin_reaction === 'happy' ? '🌿' : result.twin_reaction === 'sluggish' ? '💤' : result.twin_reaction === 'bloated' ? '🎈' : '😐' }}</div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">{{ result.verdict_title }}</h3>
+                            <p class="text-sm opacity-90">{{ result.twin_message }}</p>
+                        </div>
+                    </div>
+
+                    <!-- PlainSpeak List -->
+                    <div class="space-y-3">
+                        <h4 class="text-sm uppercase tracking-widest text-gray-500 font-semibold mb-4">PlainSpeak Translation</h4>
+                        
+                        <div v-for="(item, index) in result.plain_speak" :key="index" class="bg-glass border border-glassBorder p-4 rounded-xl flex justify-between items-center">
+                            <div>
+                                <div class="text-xs text-gray-400 line-through decoration-gray-600">{{ item.original }}</div>
+                                <div class="text-lg font-medium text-white">{{ item.translated }}</div>
+                            </div>
+                            <div class="w-2 h-2 rounded-full" :class="item.impact === 'negative' ? 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]' : 'bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]'"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </transition>
+
+        </main>
+
+        <!-- Profile Modal -->
+        <div v-if="showProfile" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" @click.self="toggleProfileModal">
+            <div class="bg-[#111] border border-white/10 p-8 rounded-2xl w-full max-w-md shadow-2xl">
+                <h3 class="text-xl font-bold mb-6">Configure Your Twin</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-500 uppercase mb-2">Name</label>
+                        <input type="text" v-model="profile.name" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-accent transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs text-gray-500 uppercase mb-2">Sensitivities</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button 
+                                v-for="opt in sensitivityOptions" 
+                                :key="opt.id"
+                                @click="toggleSensitivity(opt.id)"
+                                class="px-3 py-1 rounded-full text-sm border transition"
+                                :class="profile.sensitivities.includes(opt.id) ? 'bg-accent border-accent text-white' : 'border-white/20 text-gray-400 hover:border-white/40'"
+                            >
+                                {{ opt.label }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button @click="toggleProfileModal" class="w-full mt-8 bg-white text-black font-bold py-3 rounded-lg hover:opacity-90 transition">Save Profile</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- App Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+body {
+    background-color: #050505;
+    background-image: radial-gradient(circle at 50% 50%, #1a1a1a 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+/* Glassmorphism Utilities */
+.bg-glass {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.backdrop-blur-md {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Animations */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+/* Scrollbar Hide */
+textarea::-webkit-scrollbar {
+    display: none;
+}
+textarea {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
