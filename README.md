@@ -4,7 +4,10 @@
 
 NutriSights is an AI-Native consumer health application that reimagines how we interact with ingredient labels. Instead of listing static data, NutriSights employs a **Digital Twin** that emotionally and physically reacts to products based on your specific health profile.
 
-![NutriSights Interface](https://via.placeholder.com/800x400) <!-- Replace with actual screenshot in repo -->
+<img width="1962" height="1087" alt="image" src="https://github.com/user-attachments/assets/2fc61c83-fb3f-435f-ad72-edc6d9c535cf" />
+<img width="1962" height="1193" alt="image" src="https://github.com/user-attachments/assets/9721c53a-d89a-4a6f-b40d-468e004c2350" />
+<img width="1962" height="1193" alt="image" src="https://github.com/user-attachments/assets/43dc8766-d855-4167-9387-3aac3f52dae3" />
+
 
 ## 🏆 The Problem
 Traditional health apps are **Data-Heavy** and **User-Effort Intensive**. They expect you to understand what "Maltodextrin" is.
@@ -50,4 +53,3 @@ We followed the "AI-Native" principle:
 *   **Reasoning over Retrieval**: It doesn't just look up data; it infers impact based on context (e.g., "Safe for most, but bad for *your* sugar sensitivity").
 
 ---
-*Built for the Code to Innovate Hackathon 2026.*
